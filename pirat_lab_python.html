@@ -1,0 +1,295 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пиратский лабиринт • II</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 24% 20%,#153343,transparent 65%),#081521;color:#f5efdf;font:15px system-ui,sans-serif;--gold:#ffca68;--mint:#64e6cc;--line:#294151;--panel:#102332}main,header{max-width:1350px;margin:auto;padding:0 3vw}header,nav,.row,.between,button,.stats{display:flex;align-items:center;gap:10px}header,.between{justify-content:space-between}header{height:84px}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif}h1{font-size:clamp(19px,2.3vw,32px);letter-spacing:-.6px}h2{font-size:clamp(22px,2vw,30px)}h3{font-size:21px}small,.dim{color:#a1bac9}b,i{color:var(--gold)}i{font: bold 12px monospace;letter-spacing:1px}.tag{font:bold 11px system-ui;letter-spacing:1.7px;text-transform:uppercase;color:var(--gold)}button,select{border:1px solid #355062;background:#193243;color:#e4eef1;border-radius:9px;padding:10px 13px;cursor:pointer;justify-content:center;font:600 14px system-ui}button:hover{border-color:var(--gold);filter:brightness(1.13)}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}svg{width:19px;height:19px;flex:none}hr{border:none;border-top:1px solid var(--line);margin:0}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(354px,1fr);gap:20px;margin:22px auto}section,aside,dialog{background:var(--panel);border:1px solid #304859;border-radius:17px;overflow:hidden;box-shadow:0 14px 36px #0003}section,aside{display:flex;flex-direction:column}section>.between{padding:17px 21px}.stats{gap:18px}.stats strong{font-size:18px;display:block}.stats small{font-size:12px}.stats>div{border-left:1px solid #34505e;padding-left:14px}
+#sea{position:relative;flex:auto;background:#064566;min-height:420px}canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated}#zoom{position:absolute;right:13px;top:13px;background:#0b2036cf}#legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 18px;font-size:13px;color:#c2d3db}#legend span{display:flex;align-items:center;gap:6px}#legend img{image-rendering:pixelated;width:25px}
+aside{padding:19px;gap:14px}aside svg,nav svg{color:var(--gold)}#quick{display:grid;grid-template-columns:1fr 1fr;gap:7px}#quick button{color:#98e9dc;font:13px monospace;padding:10px 0;gap:6px}#quick svg{color:#71cec8;width:16px}.editor{border-radius:10px;background:#081620;border:1px solid #345163;overflow:hidden}.editor:focus-within{border-color:var(--mint)}.editor .between{background:#172f40;padding:7px 11px;font-size:12px;color:#96b4c6}#tools{display:flex;align-items:center;padding:6px;gap:4px;flex-wrap:wrap;border-top:1px solid var(--line)}#tools:empty{display:none}#tools button,#tools select,#tools input{padding:5px;font:13px monospace;height:30px}#tools input{background:#142c3a;border:1px solid #355062;color:#fff;width:51px;border-radius:6px}#tools button{color:var(--mint)}
+textarea{resize:vertical;width:100%;display:block;min-height:76px;background:none;border:0;outline:none;color:#92f2d7;font:15px/1.55 monospace;padding:12px;tab-size:4}textarea::placeholder{color:#7595a7}.gold{background:linear-gradient(#ffda83,#f2b449);color:#30200e;border-color:#ffc560;flex:1;font-weight:bold;min-height:44px}.gold svg{color:inherit}select{padding:10px 5px}#log{height:99px;overflow:auto;font:13px/1.6 monospace;color:#abc5d3;overflow-wrap:anywhere}#log div{margin-bottom:4px}#log div:before{content:"› ";color:#61dbc3}.ok{color:var(--mint)}.err{color:#ff987e}.plain{background:none;color:#acc4d3;font-size:13px;padding:5px;border:none}.label{color:#a9c2cf;font:bold 11px system-ui;letter-spacing:1.4px;text-transform:uppercase}
+dialog{width:min(580px,95vw);color:inherit;padding:23px;max-height:86dvh;overflow:auto}dialog::backdrop{background:#020913bb;backdrop-filter:blur(4px)}#content{line-height:1.6}#content p,#content pre,#content .row{margin:14px 0}code,pre{color:#85ead4;white-space:pre-wrap;overflow-wrap:anywhere}pre{background:#081721;padding:12px;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:15px 0}.grid button{padding:11px 0;display:block}.active{border-color:var(--gold);color:var(--gold)}footer{text-align:center;color:#7896aa;font-size:12px;padding-bottom:18px}
+@media(max-width:960px){main{grid-template-columns:1fr;max-width:800px}#sea{height:56vw}nav span{display:none}header{height:68px}main{margin-top:12px}}
+@media(max-width:560px){ #zoom{padding:5px;top:4px;right:4px}header nav,.stats,.row{gap:5px}header button{padding:8px}h1{max-width:130px;line-height:1}header i{display:none}section>.between{padding:11px;gap:5px}.stats>div{padding-left:6px}.stats strong{font-size:15px}#sea{height:74vw;min-height:260px}#legend{gap:8px;padding:8px;font-size:12px}aside{padding:13px;gap:10px}#quick button{font-size:12px}main{gap:10px}.tag{letter-spacing:1px}h2{font-size:19px}}
+</style>
+<header><div class="row"><svg style="width:48px;height:52px" viewBox="0 0 48 52"><path d="M6 31L42 48M42 31L6 48" stroke="#ffc35e" stroke-width="4" stroke-linecap="round"/><path fill="#ffe4ab" d="M10 22Q24 6 38 22L36 32L30 34V39H18V34L12 32Z"/><path fill="#081620" d="M14 24l8 2q-6 9-8-2M34 24l-8 2q6 9 8-2M24 29l3 4h-6zM21 36h2v4h-2zM26 36h2v4h-2z"/><path fill="#ef6551" d="M9 23v-6h30v6l7 6-8-1-3-5z"/><path fill="#182735" stroke="#ffce72" stroke-width="2" d="M8 19L2 7l11 4Q24-7 35 11l11-4-6 12Q24 15 8 19Z"/><path fill="#ffce72" d="M24 5l4 5-4 4-4-4z"/></svg><h1>Пиратский лабиринт</h1><i>V2.0</i></div><nav><button id="atlas" title="Атлас" data-i="map"><span>Атлас</span></button><button id="help" title="Справочник" data-i="book"><span>Справочник</span></button><button id="sound" title="Звук"></button></nav></header><hr>
+<main><section><div class="between"><div><div class="tag" id="lv"></div><h2 id="name"></h2></div><div class="stats"><div><small>Курс</small><strong id="dir"></strong></div><div><small>Ходы</small><strong id="moves"></strong></div><div><small>Звёзды</small><strong><b id="stars"></b></strong></div></div></div>
+<div id="sea"><canvas id="map"></canvas><button id="zoom" title="Обзор / крупный план" data-i="zoom"></button></div><div id="legend"></div></section>
+<aside><div class="between"><h3 class="row"><span style="color:#66e6cd;font: bold 21px monospace">&gt;_</span> Команды</h3><button id="reset" class="plain" data-i="reset">Заново</button></div>
+<div class="editor"><div class="between"><span>Маршрут.py</span><button class="plain" style="padding:0" onclick="$('code').value='';$('code').focus()">Очистить</button><span>Enter ↵</span></div><textarea id="code" rows="4" placeholder="move_forward()" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Команды"></textarea><div id="tools"></div></div>
+<div class="row"><button class="gold" id="run"></button><select id="speed" aria-label="Скорость"><option value="280">×1</option><option value="140">×2</option><option value="55">×5</option><option value="12">×20</option></select><button id="hint" title="Показать ближайшие шаги" data-i="hint">Подсказка</button></div>
+<div class="between"><span class="label">Быстрый ход</span><button class="plain" id="more">Все команды →</button></div><div id="quick"></div><hr>
+<div class="between"><span class="label">Бортовой журнал</span><button id="undo" class="plain">↶ Отменить запуск</button></div><div id="log" role="log"></div>
+</aside></main><footer id="save"></footer>
+<dialog id="modal"><div class="between"><h2 id="title"></h2><button id="close">✕</button></div><div id="content"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),icons={map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',book:'M12 6Q8 2 2 4v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15',zoom:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',reset:'M3 4v6h6M4 9a9 9 0 1 1 1 9',hint:'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9zM10 22h4',play:'M6 4l14 8-14 8z',stop:'M5 5h14v14H5z',on:'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',off:'M3 9h4l6-5v16l-6-5H3zM17 10l5 5m0-5-5 5',up:'M12 21V3l-8 8m8-8 8 8',down:'M12 3v18l8-8m-8 8-8-8',left:'M21 20v-6q0-6-6-6H3l6-6M3 8l6 6',right:'M3 20v-6q0-6 6-6h12l-6-6m6 6-6 6'};
+function icon(k){return `<svg viewBox="0 0 24 24" fill="${['play','stop'].includes(k)?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`}
+document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)));
+const names='Бухта новичков|Рифы Сирен|Порт туманов|Остров черепов|Залив корсаров|Медные отмели|Чёрная лагуна|Волчий пролив|Берег штормов|Полярный форт|Коралловый трон|Проклятый мыс|Архипелаг теней|Пучина Кракена|Золото океана'.split('|'),N=300,dirs=['север','восток','юг','запад'],en=['north','east','south','west'];
+let L,W,H,D,tiles,start,end,keys,doors,traps,crabs,par,s,chapter,route=[],undo=[],zoom=false,playing=false,timer,muted=true,audio,record={},overview=0;
+function rand(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+function path(a,b,k=99){
+ let q=[a],prev=[];prev[a]=-1;
+ for(let i=0;i<q.length;i++){let p=q[i];if(p===b){let r=[];while(p!==a){r.push(p);p=prev[p]}return r.reverse()}
+ for(let d of D){let v=p+d;if(tiles[v]&&prev[v]===undefined&&doors.indexOf(v)<k){prev[v]=p;q.push(v)}}}throw Error('Нет пути')}
+function generate(l){
+ L=l;chapter=Math.floor((l-1)/20);let R=rand(9812+l*997),pick=a=>a[Math.floor(R()*a.length)];
+ W=9+2*Math.ceil((l-1)/16);H=7+2*Math.ceil((l-1)/22);D=[-W,1,W,-1];tiles=Array(W*H).fill(0);start=W+1;doors=[];keys=[];traps=[];crabs=[];
+ if(l===1){tiles=['000000000','011110110','000010100','011111110','010100010','010111010','000000000'].join('').split('').map(Number);end=5*W+7}
+ else{
+ let stack=[start];tiles[start]=1;
+ while(stack.length){let j=R()<(.98-(chapter%4)*.055)?stack.length-1:Math.floor(R()*stack.length),p=stack[j],ds=D.filter(d=>{let t=p+d*2;return t>W&&t<W*(H-1)&&Math.abs(t%W-p%W)<=2&&!tiles[t]});
+ if(!ds.length){stack.splice(j,1);continue}let d=pick(ds);tiles[p+d]=tiles[p+2*d]=1;stack.push(p+2*d)}
+ let all=tiles.map((v,i)=>v?i:0).filter(Boolean);
+ let q=[start],seen=new Set(q);for(let p of q)for(let d of D)if(tiles[p+d]&&!seen.has(p+d)){seen.add(p+d);q.push(p+d)}
+ end=q[q.length-1];let road=path(start,end),n=l<4?0:l<21?1:l<81?2:l<161?3:4;
+ for(let i=0;i<n;i++){let gate=road[Math.floor(road.length*(i+1)/(n+0.38))];doors.push(gate)}
+ let last=start;
+ for(let i=0;i<n;i++){
+ let a=[last],visited=new Set(a);
+ for(let p of a)for(let d of D){let v=p+d;if(tiles[v]&&!visited.has(v)&&!doors.includes(v)){visited.add(v);a.push(v)}}
+ let options=a.filter(v=>v!==start&&!keys.includes(v)&&!road.includes(v));keys.push(options.length?pick(options.slice(Math.floor(options.length*.5))):road[Math.floor(road.length*(i+.45)/(n+.38))]);last=doors[i]}
+ if(l>=9){
+ let region=[],id=0;
+ for(let v of all)if(!region[v]&&!doors.includes(v)){
+ let cells=[v];region[v]=++id;
+ for(let a of cells)for(let d of D){let b=a+d;if(tiles[b]&&!region[b]&&!doors.includes(b)){region[b]=id;cells.push(b)}}}
+ for(let p=W+1;p<tiles.length-W-1;p++)if(!tiles[p]&&p%W&&p%W!==W-1&&R()<.09){
+ let near=D.map(d=>p+d).filter(a=>tiles[a]);
+ if(near.length===2&&near[0]+near[1]===2*p&&region[near[0]]&&region[near[0]]===region[near[1]]){tiles[p]=1;region[p]=region[near[0]];all.push(p)}
+ }}
+ let free=all.filter(v=>![start,end,...doors,...keys].includes(v));
+ for(let v of free){let r=R();if(l>=8&&r<.04)traps.push(v);else if(l>=12&&r>.967)crabs.push(v)}
+ }
+ let a=start;par=0;[...keys,end].forEach((b,i)=>{let r=path(a,b,i);par+=r.length+r.reduce((sum,v)=>sum+(traps.includes(v)?3:crabs.includes(v)?2:0),0);a=b});par=Math.ceil(par*(l<3?1.85:1.07))+3;
+}
+function fresh(){return {p:start,d:1,k:0,m:0,h:false,trail:[start],won:false}}
+function blocked(v){return !tiles[v]||doors.indexOf(v)>=s.k}
+function act(t,d){
+ if(t==='turn'){s.d=d;s.m++;return}
+ let p=s.p+D[d];if(blocked(p))throw Error(tiles[p]?'Ворота заперты. Найдите ключ №'+(s.k+1):'Здесь вода! Измените курс.');
+ s.p=p;s.m++;s.trail.push(p);if(s.trail.length>600)s.trail.shift();
+ if(p===keys[s.k]){s.k++;note('Ключ №'+s.k+' найден. Ворота открыты!','ok');beep(820)}
+ else if(keys.indexOf(p)>s.k)note('Сначала возьмите ключ №'+(s.k+1));
+ if(traps.includes(p)){s.m+=3;note('Шипы! +3 хода.','err')}
+ if(crabs.includes(p)){s.m+=2;note('Краб задержал вас. +2 хода.','err')}
+ if(p===end&&s.k===keys.length)s.won=true;
+}
+
+function parse(text){
+ if(text.length>12000)throw Error('Слишком длинная программа.');
+ let lines=[];
+ text.replace(/\t/g,'    ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').split('\n').forEach((v,i)=>{
+ v=v.split('#')[0].trimEnd();if(!v.trim())return;
+ let n=v.search(/\S/);
+ function add(t,x){
+ t=t.trim();if(!t)return;
+ let m=t.match(/^(for\b[^:]*|if\b[^:]*|else)\s*:(.*)$/);
+ if(m){lines.push({x,t:m[1].trim()+':',i});let parts=m[2].split(/\s+else\s*:/);add(parts.shift(),x+4);if(parts.length)add('else:'+parts.join(' else:'),x)}
+ else t.split(';').forEach(z=>{if(z.trim())lines.push({x,t:z.trim(),i})})
+ }add(v,n)
+ });
+ if(!lines.length)throw Error('Введите команду.');
+ let pos=0;
+ function block(x,depth){
+ if(depth>10)throw Error('Слишком много вложенных блоков.');
+ let result=[];
+ while(pos<lines.length){let {t,i,x:y}=lines[pos];if(y<x)break;
+ function fail(msg){throw Error('Строка '+(i+1)+': '+msg)}
+ if(y>x)fail('лишний отступ.');
+ if(t==='else:')break;
+ pos++;
+ let f=t.match(/^for\s+[a-zA-Z_]\w*\s+in\s+range\(\s*(\d+)\s*\)\s*:$/),c=t.match(/^if\s+(not\s+)?(can_move_forward|can_move_left|can_move_right|on_key)\(\)\s*:$/);
+ if(f||c){
+ if(L<6)fail('блоки доступны с уровня 6.');
+ if(f&&+f[1]>500)fail('не более 500 повторов.');
+ function sub(){if(!lines[pos]||lines[pos].x<=x)fail('добавьте тело блока с отступом.');return block(lines[pos].x,depth+1)}
+ let a=sub(),b=[];if(c&&lines[pos]?.x===x&&lines[pos].t==='else:'){pos++;b=sub()}
+ result.push({f,c,a,b});continue}
+ let m=t.match(/^(move_forward|move_backward|turn_left|turn_right)\(\s*\)$/);
+ if(m){let k=m[1];result.push({type:k.startsWith('move')?'move':'turn',rel:{move_forward:0,move_backward:2,turn_left:3,turn_right:1}[k],n:1});continue}
+ m=t.match(/^(move|turn)\(\s*(['"])([a-zа-яё_0-9]+)\2\s*(?:,\s*(\d+)\s*)?\)$/i);
+ if(!m)fail('неизвестная команда или пропущены скобки. См. справочник.');
+ if(L<3)fail('параметры доступны с уровня 3.');
+ let type=m[1].toLowerCase(),arg=m[3].toLowerCase(),abs=Math.max(en.indexOf(arg),dirs.indexOf(arg)),rel=({forward:0,right:1,backward:2,left:3,right_90:1,left_90:3,back:2})[arg];
+ if(abs<0&&!Number.isInteger(rel))fail('проверьте направление.');
+ if(type==='move'&&!(+m[4]>=1&&+m[4]<=500))fail('укажите от 1 до 500 шагов.');
+ if(type==='turn'&&m[4])fail('turn принимает один аргумент.');
+ result.push({type,rel,abs,n:+m[4]||1})
+ }return result}
+ let a=block(0,0);if(pos<lines.length)throw Error('Лишний else или неверный отступ.');return a;
+}
+function program(text){
+ let fuel=10000;
+ function* walk(a){for(let z of a){
+ if(--fuel<0)throw Error('Лимит 10 000 операций.');
+ if(z.f){for(let i=0;i<+z.f[1];i++)yield*walk(z.a)}
+ else if(z.c){let name=z.c[2],test=name==='on_key'?keys.includes(s.p):!blocked(s.p+D[(s.d+(name.endsWith('left')?3:name.endsWith('right')?1:0))%4]);yield*walk(test!==Boolean(z.c[1])?z.a:z.b)}
+ else for(let j=0;j<z.n;j++){if(--fuel<0)throw Error('Лимит операций.');yield [z.type,z.abs>=0?z.abs:(s.d+z.rel)%4]}
+ }}
+ return walk(parse(text))
+}
+const pal={x:'#1a1c2a',k:'#392838',b:'#85442c',a:'#bc692f',t:'#efa456',y:'#ffce45',w:'#fff7cf',r:'#e63e32',o:'#ff8060',s:'#f5b47d',u:'#265380',v:'#54dfe1',g:'#21835a',l:'#90db4a',d:'#105049',m:'#607285',f:'#b2c2c8'};
+const sprites={pirate:[
+'....xxxxxxx....','...xrrrrrrrx...','..xrrrwwrrrrx..','.xrrrwwwwrrrrx.','.xkkkwwwwkkkkx.','..xssxxxxsssx..','.xsxsxssxxxsxx.','..xssbbbbbsxxrx','...xkkkkkkx..xr','..xrwruuurwx...','.xsrwryyyrwsx..','.xssxkkkkxssx..','..xxuuuxuuux...','...xkkxxxkkx...','...xxxx.xxxx...'],
+chest:['..xxxxxxxxxxx..','.xyyyyyyyyyyyx.','xyyttaaaaaayyyx','xyabbbaabbbayax','xyabbbbbbbbayax','xyyyyyyyyyyyyyx','xkkkkxyyyxkkkkx','xyyyyxyxyxyyyyx','xyabbxyyyxbbayx','xyabbbxxxbbbayx','xyabbbbbbbbbayx','xyyyyyyyyyyyyyx','.xxxxxxxxxxxxx.'],
+palm:['..dddd...ddd....','.dlllgd.dgllgd..','dgggglggglggggd.','dd..dgglgd..ddd.','..ddlgdgllgd....','.dglgdabdglgd...','.dggdatbd.dgd...','.dgd.abbd..dd...','..d.datbd.......','....dbatbd......','.....dabbd......','..glldbatbdglg..','...ggdabbbdgg...'],
+key:['.......xxxxx.','......xyyyyxx','.....xywxxxyx','.....xyyxxxyx','.....xyyyyyyx','....xyyxxxxx.','...xyyx......','..xyyyxx.....','.xyyxyyx.....','xyyyxxxx.....','xxyyx........','.xxx.........'],
+door:['.xxx.....xxx.','.xfxxxxxxxfx.','xxmmmmmmmmmxx','xfxuxuxuxuxfx','xmxuxxxxuxxmx','xmxxxyyyxxxmx','xmxxyyxyyxxmx','xmxxyyyyyxxmx','xmxuxxxxuxxmx','xmxuxuxuxuxmx','xxx.x.x.x.xxx'],
+trap:['..x...x...x..','..x...x...x..','.xwx.xwx.xwx.','.xfx.xfx.xfx.','xofxxofxxofxx','xmmmmmmmmmmmx','.xxxxxxxxxxx.'],
+crab:['.x.x.....x.x.','xrxrx...xrxrx','xrrrx...xrrrx','.xrx.x.x.xrx.','..xxrrrrrxx..','..xrorororx..','.xxrxxxxx rxx.'.replace(' ',''),'.x.xxxxxxx.x.','x.x.......x.x'],
+stone:['...xxxx...','..xwfffxx.','.xfffmmmx.','xfmmmmmumx','xmmmuuuuxx','.xxxxxxx..']};
+let art={};for(let k in sprites){let a=sprites[k],im=document.createElement('canvas');im.width=im.height=17;let g=im.getContext('2d');a.forEach((row,y)=>[...row].forEach((v,x)=>{if(pal[v]){g.fillStyle=pal[v];g.fillRect(x+Math.floor((17-row.length)/2),y+Math.floor((17-a.length)/2),1,1)}}));art[k]=im}
+const canvas=$('map'),ctx=canvas.getContext('2d');
+let cache,cacheKey;
+function draw(){
+ let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!s)return;
+ let scale=Math.min(devicePixelRatio||1,2);canvas.width=w*scale;canvas.height=h*scale;let g=ctx;g.scale(scale,scale);g.imageSmoothingEnabled=false;
+ let px=s.p%W,py=Math.floor(s.p/W),z=zoom?Math.max(Math.min(w/8,h/6),Math.min(w/W,h/H)):Math.min(w/(W-.45),h/(H-.34));
+ function off(n,count,p){return n>=count*z?(n-count*z)/2:Math.max(n-count*z,Math.min(0,n/2-(p+.5)*z))}
+ let ox=off(w,W,px),oy=off(h,H,py),X=p=>ox+(p%W+.5)*z,Y=p=>oy+(Math.floor(p/W)+.5)*z;
+ function box(x,y,a,b,c){g.fillStyle=c;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(a),Math.ceil(b))}
+ function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ function sprite(k,x,y,size=z){let a=Math.round(size);g.drawImage(art[k],Math.round(x-a/2),Math.round(y-a/2),a,a)}
+ let ck=[w,h,ox,oy,L,scale].join(':');
+ if(ck===cacheKey){g.drawImage(cache,0,0,w,h)}else{
+ let colors=[['#064664','#087296','#1386a2','#ffdc91','#edb865'],['#073d50','#066560','#198d83','#f8d391','#d99c58'],['#302954','#53447b','#7061a1','#ffb981','#d18165'],['#13365a','#245687','#3585ad','#bce2e4','#83b7cd']][chapter%4],R=rand(857+L);
+ box(0,0,w,h,colors[0]);
+ for(let i=0;i<w*h/490;i++){let x=R()*w,y=R()*h,a=R()*17+3;box(x,y,a,2,colors[1]);if(R()<.23){box(x+4,y-2,a/2,2,colors[2]);box(x-3,y+2,a/3,2,colors[2])}}
+ function each(fn){for(let p=0;p<tiles.length;p++){let x=X(p),y=Y(p);if(tiles[p]&&x>-z&&y>-z&&x<w+z&&y<h+z)fn(x,y,p)}}
+ for(let [width,dy,c] of [[1.25,.06,colors[1]],[1.13,.08,'#44c3cb'],[1.04,.09,'#3f3341'],[.99,.08,'#995735'],[.98,0,'#643d30'],[.92,0,colors[4]],[.84,0,colors[3]]]){
+ each((x,y,p)=>{let a=z*width/2;y+=dy*z;let l=tiles[p-1]?z*.52:a,r=tiles[p+1]?z*.52:a,t=tiles[p-W]?z*.52:a,b=tiles[p+W]?z*.52:a;
+ g.fillStyle=c;g.beginPath();g.roundRect(x-l,y-t,l+r,t+b,z*.14);g.fill()})}
+ each((x,y,p)=>{let a=rand(p*892);for(let i=0;i<18;i++){let j=z*(a()-.5)*.78,k=z*(a()-.5)*.78;box(x+j,y+k,z*.055,z*.028,i%3?'#9f58262b':'#ffffff54')}
+ for(let d of D)if(tiles[p+d]){let u=d===1?.5:d===-1?-.5:0,v=d===W?.5:d===-W?-.5:0;box(x+z*(u||-.29),y+z*(v||-.29),u?1:.58*z,v?1:.58*z,'#ad6f321c')}
+ });
+ for(let p=0;p<tiles.length;p++){if(tiles[p])continue;let r=rand(9973*p+61)();if(r<.115||L===1&&[10+W,39,42,52].includes(p)){let k=r<.05?'stone':'palm',x=X(p),y=Y(p);if(p%W===0||p%W===W-1||p<W||p>=W*(H-1))continue;dot(x,y+.11*z,.34*z,'#48b3af');dot(x,y+.1*z,.29*z,'#d89e56');dot(x,y+.06*z,.26*z,'#ffe597');sprite(k,x,y-.08*z,k==='palm'?1.02*z:.7*z)}}
+ cache=document.createElement('canvas');cache.width=canvas.width;cache.height=canvas.height;cache.getContext('2d').drawImage(canvas,0,0);cacheKey=ck}
+ for(let p of s.trail.slice(-80))dot(X(p),Y(p),.075*z,'#ad7549');
+ for(let p of route){dot(X(p),Y(p),z*.13,'#096b70');dot(X(p),Y(p),z*.08,'#52ffe0')}
+ function item(k,p,a=1){sprite(k,X(p),Y(p),z*a)}
+ traps.forEach(p=>item('trap',p,.84));crabs.forEach(p=>item('crab',p,.86));
+ for(let i=s.k;i<keys.length;i++){let a=keys[i],active=i===s.k;g.globalAlpha=active?1:.5;item('door',doors[i]);
+ if(active){dot(X(a),Y(a),Math.max(10,z*.5),'#043440');dot(X(a),Y(a),Math.max(8,z*.45),'#0b8885')}
+ sprite('key',X(a),Y(a),Math.max(active?21:0,z));g.globalAlpha=1}
+ let ex=X(end),ey=Y(end);dot(ex,ey,Math.max(10,z*.52),'#ffca42bb');sprite('chest',ex,ey,Math.max(20,z*1.06));
+ for(let i of [-1,1]){let x=ex+i*z*.37,y=ey-z*(i===1?.42:.33);box(x-z*.09,y,z*.18,z*.04,'white');box(x-z*.015,y-z*.075,z*.04,z*.19,'white')}
+ let x=X(s.p),y=Y(s.p);z=Math.max(20,z);dot(x,y,z*.49,'#164552');dot(x,y,z*.45,'#54ebd2');dot(x,y,z*.39,'#188a8a');sprite('pirate',x,y-z*.06,z*1.01);
+ g.save();g.translate(x,y);g.rotate(s.d*Math.PI/2);g.beginPath();g.moveTo(0,-z*.78);g.lineTo(.19*z,-z*.49);g.lineTo(-.19*z,-z*.49);g.closePath();g.fillStyle='#61ffe5';g.fill();g.strokeStyle='#113949';g.lineWidth=Math.max(1,z*.044);g.stroke();g.restore();
+}
+
+function note(t,c=''){let el=document.createElement('div');el.textContent=t;el.className=c;$('log').append(el);if($('log').children.length>70)$('log').firstChild.remove();$('log').scrollTop=$('log').scrollHeight}
+function beep(f){if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();let a=audio.createOscillator(),b=audio.createGain();a.frequency.value=f;a.connect(b);b.connect(audio.destination);b.gain.value=.06;b.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.15);a.start();a.stop(audio.currentTime+.15)}catch{}}
+function store(){
+ try{localStorage.setItem('pirateLab2',JSON.stringify({record,L,s,muted}));$('save').textContent='⚓  Прогресс сохранён в этом браузере · Shift + Enter — новая строка'}
+ catch{$('save').textContent='Браузер не разрешил автосохранение. Скачайте копию в атласе.'}}
+function unlocked(){let n=1;while(n<N&&record[n])n++;return n}
+function goal(){return s.k<keys.length?'Ключ '+(s.k+1)+' из '+keys.length:'Найдите сундук'}
+let prevLegend;
+function ui(){
+ $('dir').textContent=['↑ С','→ В','↓ Ю','← З'][s.d];$('moves').textContent=s.m;$('stars').textContent='★ '+Object.values(record).reduce((a,b)=>a+b,0);
+ $('lv').textContent='Уровень '+L+' / '+N;
+ $('name').textContent=names[chapter];
+ let lk=L+'_'+s.k;if(prevLegend!==lk){prevLegend=lk;$('legend').innerHTML=[['pirate','Вы'],['chest','Сундук'],...(keys.length?[['key',s.k+'/'+keys.length],['door','Ворота']]:[]),...(traps.length?[['trap','+3']]:[]),...(crabs.length?[['crab','+2']]:[])].map(([k,t])=>`<span><img src="${art[k].toDataURL()}" alt="${k}">${t}</span>`).join('')+`<small style="margin-left:auto">★ План: ${par} ход.</small>`;}
+ $('undo').disabled=playing||!undo.length;
+ $('hint').disabled=playing||s.won;
+ $('run').innerHTML=playing?icon('stop')+' Остановить':icon('play')+(s.won?'Итоги':'Выполнить');
+ $('sound').innerHTML=icon(muted?'off':'on');
+ draw()
+}
+function stop(){clearTimeout(timer);playing=false;ui();store()}
+function insertCode(str){
+ let el=$('code'),v=el.value.trimEnd();el.value=(v?v+'\n':'')+str;el.focus({preventScroll:true});el.scrollTop=el.scrollHeight
+}
+function tools(){
+ $('tools').innerHTML=L<3?'':`<select id="bearing" title="Направление"><option value="east">→ Восток</option><option value="south">↓ Юг</option><option value="west">← Запад</option><option value="north">↑ Север</option><option value="forward">Вперёд</option><option value="backward">Назад</option><option value="left">Влево</option><option value="right">Вправо</option></select><input id="count" type="number" min="1" max="500" value="3" title="Шаги"><button id="append" title="Добавить движение в редактор">+ move</button>`+(L<6?'':`<button id="loop" title="Вставить цикл">+ for</button><button id="condition" title="Вставить условие">+ if</button>`);
+ let n=()=>Math.min(500,Math.max(1,Math.floor(+$('count').value)));
+ if(L>=3)$('append').onclick=()=>insertCode(`move('${$('bearing').value}', ${n()})`);
+ if(L>=6){$('loop').onclick=()=>insertCode(`for i in range(${n()}):\n    move_forward()`);$('condition').onclick=()=>insertCode('if can_move_forward():\n    move_forward()\nelse:\n    turn_right()')}
+}
+function load(n,saved){
+ clearTimeout(timer);playing=false;$('modal').close();generate(n);tools();s=saved||fresh();route=[];undo=[];zoom=false;$('code').value='';$('log').innerHTML='';
+ note(goal()+'. Бирюзовая стрелка показывает курс.','ok');
+ note(({1:'Нажмите move_forward() три раза, затем turn_right().',2:'Поворот меняет курс, но не позицию.',3:"Теперь можно: move('east', 2) и turn('south').",4:'Ключ подбирается автоматически и открывает ворота.',6:'Открыты for и if. Примеры — в справочнике.',8:'Шипы добавляют 3 хода.',12:'Краб отнимает 2 хода.',21:'Ищите яркий ключ. Бледные ключи пока неактивны.'})[n]||'Цель для ★★★ — уложиться в план без подсказок.');
+ ui();store()
+}
+function modal(title,t){$('title').textContent=title;$('content').innerHTML=t;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function finish(){
+ let score=1+Number(s.m<=par)+Number(!s.h);record[L]=Math.max(record[L]||0,score);
+ stop();beep(680);setTimeout(()=>beep(910),140);
+ let last=L===N;
+ modal(last?'Все 300 сундуков найдены!':'Сундук найден!',`<div style="text-align:center"><img style="width:100px;image-rendering:pixelated" src="${art.chest.toDataURL()}"><h2><b>${'★'.repeat(score)}${'☆'.repeat(3-score)}</b></h2><p>${last?'Вы — легенда семи морей!':'Уровень '+L+' пройден.'}<br>Ходов: ${s.m} · План: ${par} · ${s.h?'С подсказкой':'Без подсказок'}</p></div><div class="row"><button onclick="load(L)">Ещё раз</button><button class="gold" onclick="${last?'atlas()':'load(L+1)'}">${last?'К атласу':'Следующий уровень →'}</button></div>`)
+}
+function execute(text){
+ if(playing){stop();note('Запуск остановлен.');return}
+ if(s.won){finish();return}
+ let it;try{it=program(text)}catch(e){note(e.message,'err');beep(125);return}
+ undo.push(JSON.stringify(s));if(undo.length>35)undo.shift();playing=true;route=[];let before=s.m,upcoming;
+ function tick(){
+ try{
+ let v=upcoming||it.next();if(v.done){note('Выполнено. Ходов: '+(s.m-before)+'. '+goal()+'.','ok');stop();return}
+ act(...v.value);beep(v.value[0]==='turn'?325:465);
+ if(s.won){note('Сундук найден!','ok');finish();return}
+ upcoming=it.next();if(upcoming.done){tick();return}if(s.m%12===0)store();
+ ui();timer=setTimeout(tick,+$('speed').value)
+ }catch(e){note(e.message,'err');stop();beep(120)}
+ }tick()
+}
+$('run').onclick=()=>execute($('code').value);
+$('code').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('run').click()}else if(e.key==='Tab'){e.preventDefault();e.target.setRangeText('    ',e.target.selectionStart,e.target.selectionEnd,'end')}};
+['move_forward','move_backward','turn_left','turn_right'].forEach((k,i)=>{let b=document.createElement('button');b.innerHTML=icon(['up','down','left','right'][i])+k+'()';b.title=['Вперёд','Назад','Налево','Направо'][i];b.onclick=()=>{if(!playing)execute(k+'()')};$('quick').append(b)});
+$('undo').onclick=()=>{if(undo.length&&!playing){let hint=s.h;s=JSON.parse(undo.pop());s.h||=hint;route=[];note('Предыдущий запуск отменён.');ui();store()}};
+$('reset').onclick=()=>{if(playing)stop();if(!s.m||s.won||confirm('Начать уровень заново?'))load(L)};
+$('hint').onclick=()=>{
+ let r=path(s.p,keys[s.k]??end,s.k);route=r.slice(0,7);s.h=true;let d=D.indexOf(r[0]-s.p),n=1;while(r[n]-r[n-1]===D[d])n++;
+ note('До поворота: '+dirs[d]+', '+n+' шаг. '+(L<3?['move_forward()','turn_right()','move_backward()','turn_left()'][(d-s.d+4)%4]:`move('${en[d]}', ${n})`),'ok');ui();store()
+};
+$('zoom').onclick=()=>{zoom=!zoom;draw()};
+$('sound').onclick=()=>{muted=!muted;ui();store();beep(550)};
+$('close').onclick=()=>$('modal').close();
+function help(){
+ if(playing)stop();
+ modal('Справочник капитана',`<p>Дойдите до сундука. Стрелка показывает курс, север всегда сверху. Быстрые кнопки выполняют ход сразу. В редакторе нажмите Enter для запуска, Shift + Enter для новой строки. Можно разделять команды знаком ;</p>
+ <b>С уровня 1 · Управление</b><pre>move_forward()   # вперёд
+move_backward()  # назад
+turn_left()      # налево на 90°
+turn_right()     # направо на 90°</pre>
+ <b>С уровня 3 · Параметры</b><pre>move('forward', 3)
+move('east', 2)
+turn('left_90')
+turn('north')</pre>
+ <p>Шаги (1–500) не меняют курс. Направления: <code>forward, backward, left, right</code> или <code>north, east, south, west</code> (можно по-русски: север, восток, юг, запад). Повороты: <code>left_90, right_90, back</code> или сторона света.</p>
+ <b>С уровня 6 · Мини-Python</b><pre>for i in range(3): move_forward()
+
+if can_move_forward(): move_forward() else: turn_right()
+
+for i in range(12):
+    if can_move_right():
+        turn_right()
+    if can_move_forward():
+        move_forward()
+    else:
+        turn_left()</pre>
+ <p>Есть также <code>can_move_left()</code>, <code>on_key()</code> и <code>not</code>. Проверка пути учитывает воду и ворота. Используйте отступы. До 500 повторов, 10 000 операций. Это игровой язык, не весь Python.</p>
+ <b>Препятствия и награды</b><p>С уровня 4 подберите яркий ключ, чтобы открыть соответствующие ворота. Бледные ключи активируются по очереди. С уровня 8 шипы добавляют 3 хода, с 12 крабы — 2. Открыть сундук можно только после сбора всех ключей.</p>
+ <p>★ за сундук, ★ за выполнение плана ходов, ★ за прохождение без подсказок. Поворот и шаг стоят по одному ходу. Подсказка отмечает до 7 клеток пути. Кнопка в углу карты меняет масштаб. Кнопки с плюсом добавляют команды в редактор. Атлас хранит лучшие оценки и позволяет скачать сохранение.</p>`)
+}
+$('help').onclick=$('more').onclick=help;
+function atlas(n=chapter){
+ if(playing)stop();overview=n;
+ let out=`<div class="between" style="margin-top:16px"><button onclick="atlas(${n-1})" ${n?'':'disabled'}>←</button><b>${n+1}. ${names[n]}</b><button onclick="atlas(${n+1})" ${n<14?'':'disabled'}>→</button></div><div class="grid">`;
+ for(let i=n*20+1;i<=n*20+20;i++)out+=`<button class="${i===L?'active':''}" onclick="${i===L?"$('modal').close()":`load(${i})`}" ${i>unlocked()?'disabled':''}>${i}<br><b>${'★'.repeat(record[i]||0)||'·'}</b></button>`;
+ modal('Атлас · '+Object.keys(record).length+' / 300',out+`</div><small>При смене уровня текущий маршрут сбросится. Результаты пройденных уровней останутся.</small><div class="row"><button onclick="backup()">Скачать прогресс</button><button onclick="$('import').click()">Загрузить</button><input id="import" type="file" hidden accept=".json" onchange="restore(this)"></div>`)
+}
+$('atlas').onclick=()=>atlas();
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({record,L,s,muted})],{type:'application/json'}));a.download='pirate-v2.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function check(data){
+ let {record:r,L:n,s:v}=data;
+ if(!Number.isInteger(n)||n<1||n>N||!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!(/^[1-9]\d{0,2}$/.test(k)&&+k<=N&&[1,2,3].includes(r[k]))))throw Error();
+ if(!v||![v.m,v.p,v.k,v.d].every(Number.isSafeInteger)||v.m<0||v.k<0||v.d<0||v.d>3||!Array.isArray(v.trail)||v.trail.length>600||!v.trail.every(Number.isSafeInteger)||typeof v.h!=='boolean'||typeof v.won!=='boolean')throw Error();
+ let old=L;generate(n);if(!tiles[v.p]||doors.indexOf(v.p)>=v.k||v.k>keys.length||v.won!==(v.p===end&&v.k===keys.length)){if(old)generate(old);throw Error()}
+ record=r;muted=data.muted!==false;load(n,v)
+}
+async function restore(input){try{let f=input.files[0];if(!f)return;if(f.size>50000)throw Error();let data=JSON.parse(await f.text());if(confirm('Заменить текущий прогресс?'))check(data)}catch{alert('Файл сохранения некорректен.')}}
+window.addEventListener('resize',draw);window.addEventListener('pagehide',store);
+try{check(JSON.parse(localStorage.getItem('pirateLab2')))}catch{load(1)}
+</script></html>
